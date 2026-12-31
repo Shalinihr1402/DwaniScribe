@@ -29,6 +29,13 @@ def fetch_file_response(identifier: str):
     return None
 
 
+def test_task_timestamps_are_timezone_aware():
+    task = Task()
+
+    assert task.created_at.utcoffset() is not None
+    assert task.updated_at.utcoffset() is not None
+
+
 def wait_for_task_completion(identifier: str,
                              max_attempts: int = 20,
                              frequency: int = 3) -> httpx.Response:

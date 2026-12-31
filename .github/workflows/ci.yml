@@ -5,10 +5,14 @@ on:
 
   push:
     branches:
+      - main
+      - shals
       - master
       - intel-gpu
   pull_request:
     branches:
+      - main
+      - shals
       - master
       - intel-gpu
 
@@ -98,4 +102,3 @@ jobs:
         run: |
           chmod +x ./start-webui.sh
           timeout 60s ./start-webui.sh || true
-

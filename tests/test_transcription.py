@@ -2,12 +2,26 @@ import requests
 import pytest
 import gradio as gr
 import os
+import torch
 
 from modules.whisper.whisper_factory import WhisperFactory
+from modules.whisper.insanely_fast_whisper_inference import InsanelyFastWhisperInference
 from modules.whisper.data_classes import *
 from modules.utils.subtitle_manager import read_file
 from modules.utils.paths import WEBUI_DIR
 from test_config import *
+
+
+@pytest.mark.parametrize(
+    "compute_type, expected_dtype",
+    [
+        ("int8_float32", torch.float32),
+        ("int8_float16", torch.float16),
+        ("bfloat16", torch.bfloat16),
+    ],
+)
+def test_insanely_fast_compute_type_maps_to_torch_dtype(compute_type, expected_dtype):
+    assert InsanelyFastWhisperInference._torch_dtype(compute_type) is expected_dtype
 
 
 def run_asr_pipeline(
@@ -58,7 +72,7 @@ def run_asr_pipeline(
         "SRT",
         False,
         gr.Progress(),
-        hparams,
+        *hparams.to_list(),
     )
     subtitle = read_file(file_paths[0]).split("\n")
     assert calculate_wer(answer, subtitle[2].strip().replace(",", "").replace(".", "")) < 0.1

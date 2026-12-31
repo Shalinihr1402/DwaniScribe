@@ -20,6 +20,14 @@ logger = get_logger()
 
 
 class InsanelyFastWhisperInference(BaseTranscriptionPipeline):
+    @staticmethod
+    def _torch_dtype(compute_type: str) -> torch.dtype:
+        if compute_type.endswith("bfloat16"):
+            return torch.bfloat16
+        if compute_type.endswith("float16"):
+            return torch.float16
+        return torch.float32
+
     def __init__(self,
                  model_dir: str = INSANELY_FAST_WHISPER_MODELS_DIR,
                  diarization_model_dir: str = DIARIZATION_MODELS_DIR,
@@ -145,7 +153,7 @@ class InsanelyFastWhisperInference(BaseTranscriptionPipeline):
         self.model = pipeline(
             "automatic-speech-recognition",
             model=os.path.join(self.model_dir, model_size),
-            torch_dtype=self.current_compute_type,
+            torch_dtype=self._torch_dtype(self.current_compute_type),
             device=self.device,
             model_kwargs={"attn_implementation": "flash_attention_2"} if is_flash_attn_2_available() else {"attn_implementation": "sdpa"},
         )

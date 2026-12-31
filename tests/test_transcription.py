@@ -72,7 +72,7 @@ def run_asr_pipeline(
         "SRT",
         False,
         gr.Progress(),
-        hparams,
+        *hparams.to_list(),
     )
     subtitle = read_file(file_paths[0]).split("\n")
     assert calculate_wer(answer, subtitle[2].strip().replace(",", "").replace(".", "")) < 0.1
